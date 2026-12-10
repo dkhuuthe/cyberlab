@@ -6,7 +6,7 @@ import wifi_soc,wifi_risk
 def number(v,lo,hi):
     return v if type(v) in (int,float) and lo<=v<=hi and math.isfinite(v) else None
 
-def briefing(report,limit=10):
+def briefing(report,limit=10,root=None):
     c=report.get('wifi_channel',{}); u=number(c.get('utilization'),0,100)
     devices=[]; security={d['device_id']:d for d in report.get('devices',[])}
     for s in report.get('wifi_stations',[])[:limit]:
@@ -15,7 +15,12 @@ def briefing(report,limit=10):
     for d in devices:
         components=security.get(d['device_id'],{}).get('components',{})
         d['security_components']={k:number(components[k],0,100) for k in ('signature','dns','behavior','ml') if k in components}
-    return dict(timestamp=report['timestamp'],channel=dict(utilization=u,noise_dbm=number(c.get('noise_dbm'),-150,0),frequency_mhz=number(c.get('frequency_mhz'),1,100000)),devices=devices,limited=len(report.get('wifi_stations',[]))>limit,security_window_seconds=900)
+    b=dict(timestamp=report['timestamp'],channel=dict(utilization=u,noise_dbm=number(c.get('noise_dbm'),-150,0),frequency_mhz=number(c.get('frequency_mhz'),1,100000)),devices=devices,limited=len(report.get('wifi_stations',[]))>limit,security_window_seconds=900)
+
+    if root is not None:
+        import wifi_correlation
+        b["baseline_context"]=wifi_correlation.correlate(b,root)
+    return b
 
 def findings(b):
     out=[];u=b['channel']['utilization']
@@ -59,7 +64,7 @@ def narrative(b,backend,model,config,metrics):
     start=time.monotonic()
     if model not in analyst.models(backend):raise ValueError('Model unavailable')
     budget={'quick':512,'standard':1024,'deep':2048}.get(config.get('mode'),1024)
-    prompt=('Viết tiếng Việt, tối đa 8 câu, không lặp JSON. -40 và -38 dBm là tín hiệu tốt; RSSI <= -70 mới cảnh báo, <= -80 yếu. Retry là truyền lại frame, không phải reconnect. Risk 0 không chứng minh an toàn. null là thiếu dữ liệu. Channel dùng chung, không suy ra tấn công. Chỉ nêu giả thuyết và kiểm tra thủ công. Kết thúc bằng END_REPORT. Evidence: '+json.dumps(b,allow_nan=False,separators=(',',':')))
+    prompt=('Viết tiếng Việt, tối đa 8 câu, không lặp JSON. -40 và -38 dBm là tín hiệu tốt; RSSI <= -70 mới cảnh báo, <= -80 yếu. Retry là truyền lại frame, không phải reconnect. Risk 0 không chứng minh an toàn. null là thiếu dữ liệu. Channel dùng chung, không suy ra tấn công. Baseline delta là so sánh với trung bình học được, learning/unknown không phải bình thường. Event cùng cửa sổ không chứng minh quan hệ nhân quả. Chỉ nêu giả thuyết và kiểm tra thủ công. Kết thúc bằng END_REPORT. Evidence: '+json.dumps(b,allow_nan=False,separators=(',',':')))
     if backend=='ollama':
         v=distributed.request(backend,'/api/generate',dict(model=model,prompt=prompt,stream=False,options=dict(num_predict=budget,temperature=.1)),timeout=config['timeout']);text=v['response'];reason=v.get('done_reason');tokens=v.get('eval_count')
     else:
@@ -74,5 +79,11 @@ def verified_summary(b):
     for d in b['devices']:
         s=d['signal_dbm']; quality='không rõ' if s is None else 'yếu' if s<=-80 else 'cần theo dõi' if s<=-70 else 'tốt'
         lines.append(f"{d['device_id']}: RSSI {s} dBm ({quality}); retry/s {d['retry_per_sec']}; failed/s {d['failed_per_sec']}; Security Risk {d['security_risk']}; Link Risk {d['link_risk']}.")
+    ctx=b.get('baseline_context',{})
+    if ctx:
+        lines.append('Baseline context: '+ctx['status'])
+        for i,metrics in list(ctx['devices'].items())+[('channel',ctx['channel'])]:
+            for k,v in metrics.items():lines.append(f"{i} {k}: {v['state']}; delta={v['delta']}; n={v['samples']}")
+        lines.append(f"Recent operational events: {len(ctx['events'])}; temporal context only.")
     lines.append('Retry là truyền lại frame, không phải kết nối lại. Risk 0 không chứng minh an toàn. None là thiếu dữ liệu. Không tự động thay đổi mạng.')
     return '\n'.join(lines)

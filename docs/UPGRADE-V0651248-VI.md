@@ -1,0 +1,1 @@
+Từ v0651247: bash install.sh --check; khi jobs idle và learning paused: sudo bash install.sh --upgrade. Chỉ restart ML. Rollback: sudo bash rollback.sh <backup>. Baseline context trong evidence và verified summary; không đổi UI hoặc điểm security.

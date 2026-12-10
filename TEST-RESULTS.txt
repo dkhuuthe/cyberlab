@@ -1,1 +1,7 @@
-141 Python regression tests PASS; 5 new store tests PASS. Existing SQLite ResourceWarning. JavaScript and Bash syntax, Python compile PASS. No real LLM, browser, Pi deployment or storage pressure test.
+30 WiFi tests passed.
+----------------------------------------------------------------------
+Ran 142 tests in 1.116s
+
+OK
+
+Existing SQLite ResourceWarning. No Pi, browser, real LLM or Rust test.

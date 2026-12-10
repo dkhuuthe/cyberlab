@@ -295,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if u.path.endswith('heatmap'):return self.reply(200,wifi_analysis.heatmap(ROOT,int(get('hours','24'))))
                 if u.path.endswith('risk-history'):return self.reply(200,wifi_analysis.History(ROOT).get(int(get('hours','24')),get('device')))
-                b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()))
+                b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()),root=ROOT)
                 return self.reply(200,{'evidence':b,'findings':wifi_analysis.findings(b)})
             except ValueError:return self.reply(400,{'error':'invalid query'})
             except (OSError,sqlite3.Error):return self.reply(503,{'error':'history unavailable'})
@@ -543,7 +543,7 @@ class Handler(BaseHTTPRequestHandler):
                     backend=v.get('backend');model=v.get('model')
                     if backend not in ('ollama','llamacpp') or not isinstance(model,str) or not 0<len(model)<=256:raise ValueError('model')
                     config=adaptive.options(v.get('mode','standard'),timeout=distributed.profile(backend).get('inference_timeout'))
-                    b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()),config['device_limit'])
+                    b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()),config['device_limit'],root=ROOT)
                     with analysis_lock:
                         if llm_busy():return self.reply(409,{'error':'Analysis running'})
                         try:report_id=wifi_reports.Store(ROOT).start(b,backend,model,server,config['mode'])

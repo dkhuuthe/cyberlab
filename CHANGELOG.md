@@ -1,3 +1,6 @@
+## v0.6.5.1.2.4.8
+Read-only adaptive baseline context in WiFi analysis and persistent reports.
+
 # 0.6.5.1.1.1
 Fenced JSON, bounded retry, diagnostic error codes.
 # 0.6.5 Preview

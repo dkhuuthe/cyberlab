@@ -20,4 +20,4 @@ Upgrade exact v0651244 with `bash install.sh --check` and `sudo bash install.sh 
 
 Latest preview: v0.6.5.1.2.4.6. See docs/UPGRADE-V0651246-VI.md.
 
-Current release: v0.6.5.1.2.4.7. See docs/UPGRADE-V0651247-VI.md.
+Current release: v0.6.5.1.2.4.8. See docs/UPGRADE-V0651247-VI.md.
