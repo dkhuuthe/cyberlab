@@ -1,3 +1,4 @@
+import unified_investigations
 import wifi_reports
 import wifi_baseline
 import wifi_analysis
@@ -94,6 +95,8 @@ def analyze_on_server(snapshot,backend,model,config,server):
     with analysis_lock:
         analysis_state.pop("started",None)
         analysis_state.update(result,backend=backend,model=model,server=server)
+        try:unified_investigations.save(ROOT,'security',dict(analysis_state))
+        except Exception:analysis_state['history_error']='Report persistence failed' 
 
 def wifi_worker(b,backend,model,config,server,report_id):
     try:
@@ -117,6 +120,8 @@ def payload_worker(b,backend,model,config,server):
     except Exception as e:result={'state':'failed','error':runtime.describe_error(e)}
     with analysis_lock:
         payload_state.pop('started',None);payload_state.update(result,finished=int(time.time()))
+        try:unified_investigations.save(ROOT,'dpi',dict(payload_state))
+        except Exception:payload_state['history_error']='Report persistence failed'
 
 
 def lifecycle_worker(backend,model,action,server="local"):
@@ -281,6 +286,11 @@ class Handler(BaseHTTPRequestHandler):
         if u.path=='/':return self.reply(200,(BASE/'index.html').read_bytes(),True)
         role=self.role()
         if not role:return self.reply(401,{'error':'token required'})
+        if u.path=='/api/investigations':
+            try:
+                data=unified_investigations.query(ROOT,get('kind','all'),get('id'),get('state'),get('q'))
+                return self.reply(200 if data is not None else 404,data if data is not None else {'error':'not found'})
+            except ValueError:return self.reply(400,{'error':'invalid query'})
         if u.path=='/api/wifi/reports':
             try:
                 store=wifi_reports.Store(ROOT); ident=get('id')

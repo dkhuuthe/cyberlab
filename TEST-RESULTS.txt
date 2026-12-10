@@ -1,7 +1,1 @@
-30 WiFi tests passed.
-----------------------------------------------------------------------
-Ran 142 tests in 1.116s
-
-OK
-
-Existing SQLite ResourceWarning. No Pi, browser, real LLM or Rust test.
+Focused Python tests: 33 passed. Python compilation and shell syntax checked. Existing SQLite ResourceWarning. No full regression, browser, Pi or real LLM test.

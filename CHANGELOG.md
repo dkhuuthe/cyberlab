@@ -43,3 +43,6 @@ Persistent AI response history, local review workflow, dry-run checklist and log
 
 ## v0.6.5.1.2.4.7
 Persistent WiFi AI report history, interrupted recovery, authenticated report retrieval and JSON copy.
+
+## v0651249
+Read-only unified investigation catalog; durable new security/DPI results. See docs/UPGRADE-V0651249-VI.md.
