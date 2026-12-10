@@ -1,1 +1,3 @@
-Focused Python tests: 33 passed. Python compilation and shell syntax checked. Existing SQLite ResourceWarning. No full regression, browser, Pi or real LLM test.
+39 focused Python tests passed (2 new graph tests); existing SQLite ResourceWarning.
+Python compilation, inline JS syntax, shell syntax passed.
+No browser, live Pi, authenticated HTTP or full regression validation.
