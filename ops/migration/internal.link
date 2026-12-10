@@ -1,0 +1,5 @@
+[Match]
+MACAddress=2c:cf:67:aa:07:0d
+[Link]
+NamePolicy=
+Name=wlanaux

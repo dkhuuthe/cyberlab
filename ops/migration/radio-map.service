@@ -1,0 +1,8 @@
+[Unit]
+Description=Map verified CyberLab USB radio to wlan0
+Before=cyberlab-network.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cyberlab-radio-map
+RemainAfterExit=yes
+TimeoutStartSec=45

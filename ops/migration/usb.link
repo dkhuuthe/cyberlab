@@ -1,0 +1,6 @@
+[Match]
+MACAddress=00:c0:ca:bc:fd:79
+Driver=mt76x2u
+[Link]
+NamePolicy=
+Name=wlanlab

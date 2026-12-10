@@ -1,0 +1,2 @@
+# Security
+Use only on networks you administer. Keep management HTTP services on loopback behind SSH. Never publish bearer tokens, private keys, captures, logs, models or databases. WiFi monitoring is observational, not proof of intrusion. Review root installers and firewall examples before deployment. Report vulnerabilities privately to the repository owner; no public contact has been configured.

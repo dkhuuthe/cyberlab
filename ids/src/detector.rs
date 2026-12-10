@@ -1,0 +1,11 @@
+use crate::parser::Packet;
+use std::{collections::HashMap,net::IpAddr};
+const WINDOW:u64=10000;
+struct State<T>{items:HashMap<T,u64>,last:Option<u64>,seen:u64}
+impl<T:std::hash::Hash+Eq> State<T>{fn new()->Self{Self{items:HashMap::new(),last:None,seen:0}} fn add(&mut self,item:T,now:u64,threshold:usize)->Option<usize>{self.seen=now;self.items.retain(|_,t|now.saturating_sub(*t)<WINDOW);if self.items.len()<256 || self.items.contains_key(&item){self.items.insert(item,now);} if self.items.len()>=threshold && self.last.map_or(true,|t|now.saturating_sub(t)>=WINDOW){self.last=Some(now);Some(self.items.len())}else{None}}}
+pub struct Detector{ports:HashMap<(IpAddr,IpAddr),State<u16>>,hosts:HashMap<IpAddr,State<IpAddr>>}
+impl Detector{pub fn new()->Self{Self{ports:HashMap::new(),hosts:HashMap::new()}} pub fn observe(&mut self,p:&Packet,now:u64)->Vec<(&'static str,usize)>{let mut out=Vec::new();if p.protocol!=6 || p.flags&0x12!=2{return out;} let key=(p.src,p.dst); if self.ports.len()>=4096 && !self.ports.contains_key(&key){self.ports.retain(|_,s|now.saturating_sub(s.seen)<WINDOW);} if self.ports.len()<4096 || self.ports.contains_key(&key){if let Some(n)=self.ports.entry(key).or_insert_with(State::new).add(p.dst_port,now,20){out.push(("PORT_SCAN",n));}} if self.hosts.len()>=4096 && !self.hosts.contains_key(&p.src){self.hosts.retain(|_,s|now.saturating_sub(s.seen)<WINDOW);} if self.hosts.len()<4096 || self.hosts.contains_key(&p.src){if let Some(n)=self.hosts.entry(p.src).or_insert_with(State::new).add(p.dst,now,10){out.push(("NETWORK_SCAN",n));}}out}}
+#[cfg(test)] mod tests{use super::*;fn packet(port:u16,host:u8)->Packet{Packet{src:std::net::Ipv4Addr::new(192,168,50,1).into(),dst:std::net::Ipv4Addr::new(192,168,50,host).into(),protocol:6,src_port:49152,ip_bytes:40,dst_port:port,flags:2}}
+#[test]fn ports(){let mut d=Detector::new();for i in 0..19{assert!(d.observe(&packet(i,2),0).is_empty());}assert_eq!(d.observe(&packet(19,2),0),vec![("PORT_SCAN",20)]);assert!(d.observe(&packet(20,2),1).is_empty());}
+#[test]fn hosts(){let mut d=Detector::new();for i in 2..11{assert!(d.observe(&packet(80,i),0).is_empty());}assert_eq!(d.observe(&packet(80,11),0),vec![("NETWORK_SCAN",10)]);}
+#[test]fn expiry_and_repeat(){let mut d=Detector::new();for i in 0..19{d.observe(&packet(i,2),0);}for _ in 0..30{assert!(d.observe(&packet(80,2),10000).is_empty());}}}

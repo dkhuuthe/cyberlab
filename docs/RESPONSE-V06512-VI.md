@@ -1,0 +1,8 @@
+# v0.6.5.1.2 — Local Controlled Review Preview
+Nâng cấp từ 0.6.5.1.1.1: chạy `bash install.sh --check`, sau đó `bash install.sh --upgrade` bằng user thường. Installer tạo .venv-build hoặc dùng ML_PYTHON được chỉ định. Dừng tác vụ và tạm dừng Continuous Learning trước khi xác nhận YES. Chỉ restart cyberlab-ml.
+
+Trong Incident Response, chọn Case và Generate AI response, sau khi hoàn tất nhấn Refresh history. Mở job, Dry Run để xem checklist cố định, nhập note và Propose, Approve, Execute, Verify hoặc Rollback. Execute chỉ chuyển trạng thái tác vụ review trong SQLite, không thực hiện kiểm tra thực tế hay thay đổi mạng. Verify là xác nhận thủ công. Rollback chỉ đánh dấu tác vụ đã thu hồi, không hoàn tác thao tác ngoài hệ thống. Các proposal cũ giữ nguyên; workflow mới dùng job ID làm ID riêng, không nhập vào bảng proposal cũ.
+
+History lưu tối đa 500 job hoàn tất/thất bại, audit tối đa 5000 dòng; không tự xóa. Job đang chạy bị mất khi restart. Khi đầy, thao tác mới bị từ chối. API GET /api/response/control viewer/admin; POST admin. Dữ liệu AI không đáng tin cậy, không thực thi nội dung văn bản. Case revision được kiểm tra khi chuyển trạng thái, ngoại trừ rollback. Không có firewall execution. Dry Run không bắt buộc và không mô phỏng mạng.
+
+Database /var/lib/cyberlab-ml/response-control.sqlite. Backup /var/backups/cyberlab-v06512-XXXXXXXX. Rollback: bash rollback.sh <đường dẫn backup thực tế>. Database giữ nguyên. Kiểm tra bash check-services.sh, cat /opt/cyberlab-ml/VERSION, journalctl -u cyberlab-ml. Kiểm thử SMB và Jellyfin từ Windows, K3s từ Pi. Không cần build Rust khi upgrade.

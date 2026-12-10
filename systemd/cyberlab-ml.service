@@ -1,0 +1,21 @@
+[Unit]
+Description=CyberLab ML dashboard
+After=network.target
+[Service]
+User=cyberlab-ml
+Group=cyberlab-ml
+StateDirectory=cyberlab-ml
+StateDirectoryMode=0700
+ExecStart=/opt/cyberlab-ml/.venv/bin/python /opt/cyberlab-ml/server.py
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+MemoryMax=768M
+CPUQuota=50%
+Nice=15
+UMask=0077
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

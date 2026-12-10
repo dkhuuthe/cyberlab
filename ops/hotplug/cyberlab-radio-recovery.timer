@@ -1,0 +1,9 @@
+[Unit]
+Description=CyberLab radio recovery watchdog
+[Timer]
+OnBootSec=90s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=cyberlab-radio-recovery.service
+[Install]
+WantedBy=timers.target

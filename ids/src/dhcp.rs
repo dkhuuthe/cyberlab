@@ -1,0 +1,32 @@
+use std::{collections::HashMap, net::Ipv4Addr};
+type Mac=[u8;6];
+fn ip(b:&[u8])->Ipv4Addr {Ipv4Addr::new(b[0],b[1],b[2],b[3])}
+fn mac(m:Mac)->String {m.iter().map(|b|format!("{:02x}",b)).collect::<Vec<_>>().join(":")}
+fn hex(b:&[u8])->String {b.iter().map(|v|format!("{:02x}",v)).collect::<Vec<_>>().join("")}
+fn quote(s:&str)->String {let mut out=String::from("\""); for c in s.chars(){match c {'"'=>out.push_str("\\\""),'\\'=>out.push_str("\\\\"),c if c.is_control()=>out.push_str(&format!("\\u{:04x}",c as u32)),c=>out.push(c)}}out.push('"');out}
+fn text(b:&[u8])->String {String::from_utf8_lossy(b).into_owned()}
+#[derive(Default,Debug)] struct Options {kind:Option<u8>,hostname:Option<String>,vendor:Option<String>,prl:Option<Vec<u8>>,requested:Option<Ipv4Addr>,server:Option<Ipv4Addr>,lease:Option<u32>,client:Option<String>}
+fn options(mut b:&[u8])->Option<Options>{let mut o=Options::default();let mut seen=[false;256];while let Some((&tag,rest))=b.split_first(){b=rest;match tag{0=>continue,255=>return Some(o),_=>{}}let (&len,rest)=b.split_first()?;let n=len as usize;let v=rest.get(..n)?;b=&rest[n..];if seen[tag as usize] {return None;}seen[tag as usize]=true;match tag{12=>o.hostname=Some(text(v)),50 if n==4=>o.requested=Some(ip(v)),51 if n==4=>o.lease=Some(u32::from_be_bytes(v.try_into().ok()?)),53 if n==1=>o.kind=Some(v[0]),54 if n==4=>o.server=Some(ip(v)),55=>o.prl=Some(v.to_vec()),60=>o.vendor=Some(text(v)),61=>o.client=Some(hex(v)),52=>return None,50|51|53|54=>return None,_=>{}}}None}
+struct Message {mac:Mac, xid:u32, yiaddr:Ipv4Addr, ciaddr:Ipv4Addr, client:bool, o:Options}
+fn parse(f:&[u8],gateway:Mac)->Option<Message>{if f.len()<42||f[12..14]!=[8,0]{return None;}let p=&f[14..];let h=(p[0]&15) as usize*4;let n=u16::from_be_bytes([p[2],p[3]]) as usize;if p[0]>>4!=4||h<20||n<h+8||n>p.len()||p[9]!=17||u16::from_be_bytes([p[6],p[7]])&0x3fff!=0{return None;}let u=&p[h..n];let ports=(u16::from_be_bytes([u[0],u[1]]),u16::from_be_bytes([u[2],u[3]]));let client=match ports{(68,67)=>true,(67,68)=>false,_=>return None};let len=u16::from_be_bytes([u[4],u[5]]) as usize;if len<248||len>u.len(){return None;}let b=&u[8..len];if b[0]!=(if client{1}else{2})||b[1]!=1||b[2]!=6||b[24..28]!=[0;4]||b[236..240]!=[99,130,83,99]{return None;}let m:Mac=b[28..34].try_into().ok()?;if m==gateway||m==[0;6]||m[0]&1!=0{return None;}if client && f[6..12]!=m || !client && f[6..12]!=gateway{return None;}let o=options(&b[240..])?;if !(if client{matches!(o.kind?,1|3|4|7|8)}else{matches!(o.kind?,2|5|6)}){return None;}Some(Message{mac:m,xid:u32::from_be_bytes(b[4..8].try_into().ok()?),yiaddr:ip(&b[16..20]),ciaddr:ip(&b[12..16]),client,o})}
+#[derive(Default)] struct Profile {hostname:Option<String>,vendor:Option<String>,prl:Option<Vec<u8>>,client:Option<String>,last:u64,lease_ip:Option<Ipv4Addr>,lease_seconds:Option<u32>,ack_at:Option<u64>}
+pub struct Engine {gateway:Mac,net:u32,mask:u32,profiles:HashMap<Mac,Profile>}
+fn opt(s:Option<&str>)->String{s.map(quote).unwrap_or_else(||"null".into())}
+fn prl(v:&[u8])->String{v.iter().map(u8::to_string).collect::<Vec<_>>().join(",")}
+impl Engine {pub fn new(gateway:Mac,net:u32,mask:u32)->Self{Self{gateway,net,mask,profiles:HashMap::new()}}
+ pub fn observe(&mut self,f:&[u8],now:u64)->(Option<String>,Option<String>){let m=match parse(f,self.gateway){Some(m)=>m,None=>return (None,None)};let kind=m.o.kind.unwrap();let event=format!(r#"{{"type":"DHCP","message_type":{},"mac":"{}","xid":{},"timestamp":{},"requested_ip":{},"server_id":{},"yiaddr":"{}","ciaddr":"{}"}}"#,kind,mac(m.mac),m.xid,now,opt(m.o.requested.map(|x|x.to_string()).as_deref()),opt(m.o.server.map(|x|x.to_string()).as_deref()),m.yiaddr,m.ciaddr);
+ if !self.profiles.contains_key(&m.mac){if !m.client||self.profiles.len()>=1024{return (Some(event),None);}self.profiles.insert(m.mac,Profile::default());}
+ let p=self.profiles.get_mut(&m.mac).unwrap();p.last=now;let mut alert=None;
+ if m.client && matches!(kind,1|3|8){if let Some(v)=m.o.prl{if let Some(old)=&p.prl{if old!=&v{alert=Some(format!(r#"{{"type":"DHCP_FINGERPRINT_CHANGE","mac":"{}","old_prl":[{}],"new_prl":[{}],"timestamp":{}}}"#,mac(m.mac),prl(old),prl(&v),now));}}p.prl=Some(v);}if m.o.hostname.is_some(){p.hostname=m.o.hostname;}if m.o.vendor.is_some(){p.vendor=m.o.vendor;}if m.o.client.is_some(){p.client=m.o.client;}}
+ if !m.client && kind==5 && !m.yiaddr.is_unspecified() && u32::from(m.yiaddr)&self.mask==self.net&self.mask {p.lease_ip=Some(m.yiaddr);p.lease_seconds=m.o.lease;p.ack_at=Some(now);}
+ (Some(event),alert)}
+ pub fn snapshots(&self,now:u64)->Vec<String>{self.profiles.iter().map(|(&m,p)|format!(r#"{{"mac":"{}","hostname":{},"vendor_class":{},"parameter_request_list":{},"client_id_hex":{},"last_ack_ip":{},"lease_seconds":{},"ack_timestamp":{},"last_seen":{},"snapshot_timestamp":{}}}"#,mac(m),opt(p.hostname.as_deref()),opt(p.vendor.as_deref()),p.prl.as_ref().map(|v|format!("[{}]",prl(v))).unwrap_or("null".into()),opt(p.client.as_deref()),opt(p.lease_ip.map(|x|x.to_string()).as_deref()),p.lease_seconds.map(|x|x.to_string()).unwrap_or("null".into()),p.ack_at.map(|x|x.to_string()).unwrap_or("null".into()),p.last,now)).collect()}}
+#[cfg(test)] mod tests{use super::*;
+ fn frame(opts:&[u8])->Vec<u8>{let n=240+opts.len();let mut f=vec![0;42+n];f[6..12].copy_from_slice(&[2,0,0,0,0,2]);f[12..14].copy_from_slice(&[8,0]);f[14]=0x45;f[16..18].copy_from_slice(&((28+n) as u16).to_be_bytes());f[23]=17;f[34..36].copy_from_slice(&68u16.to_be_bytes());f[36..38].copy_from_slice(&67u16.to_be_bytes());f[38..40].copy_from_slice(&((8+n) as u16).to_be_bytes());f[42..45].copy_from_slice(&[1,1,6]);f[70..76].copy_from_slice(&[2,0,0,0,0,2]);f[278..282].copy_from_slice(&[99,130,83,99]);f[282..].copy_from_slice(opts);f}
+ #[test]fn discover(){let f=frame(&[53,1,1,55,3,1,3,6,12,3,97,34,98,255]);let mut e=Engine::new([2;6],0xc0a83200,0xffffff00);assert!(e.observe(&f,1).0.is_some());assert!(e.snapshots(2)[0].contains(r#"a\"b"#));}
+ #[test]fn malformed(){assert!(parse(&frame(&[53,1,1,55,8,1,255]),[2;6]).is_none());}
+ #[test]fn truncation(){let f=frame(&[53,1,1,255]);for n in 0..f.len(){assert!(parse(&f[..n],[2;6]).is_none());}}
+ #[test]fn change(){let mut e=Engine::new([2;6],0,0);e.observe(&frame(&[53,1,1,55,1,1,255]),1);assert!(e.observe(&frame(&[53,1,3,55,1,3,255]),2).1.is_some());}
+ #[test]fn spoofed_mac(){let mut f=frame(&[53,1,1,255]);f[11]=9;assert!(parse(&f,[2;6]).is_none());}
+ #[test]fn padding(){assert!(parse(&frame(&[0,53,1,1,0,255]),[2;6]).is_some());}
+}

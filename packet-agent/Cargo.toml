@@ -1,0 +1,9 @@
+[package]
+name="rust-packet"
+version="0.6.4"
+edition="2021"
+[dependencies]
+libc="0.2"
+serde_json="1"
+
+[workspace]

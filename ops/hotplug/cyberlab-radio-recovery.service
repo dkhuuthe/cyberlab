@@ -1,0 +1,7 @@
+[Unit]
+Description=CyberLab AWUS036ACM recovery
+After=cyberlab-firewall.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cyberlab-radio/recovery.py
+TimeoutStartSec=180

@@ -1,0 +1,20 @@
+[Unit]
+Description=CyberLab read-only monitoring dashboard
+After=network.target
+[Service]
+User=cyberlab-dashboard
+Group=cyberlab-dashboard
+ExecStart=/usr/local/bin/cyberlab-dashboard /var/log/rust-ids /var/lib/cyberlab-dashboard/history.sqlite
+StateDirectory=cyberlab-dashboard
+StateDirectoryMode=0700
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+MemoryHigh=64M
+MemoryMax=128M
+CPUWeight=25
+[Install]
+WantedBy=multi-user.target

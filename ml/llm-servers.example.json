@@ -1,0 +1,4 @@
+{
+  "remote-ollama": {"backend":"ollama","url":"http://127.0.0.1:18101"},
+  "remote-llama": {"backend":"llamacpp","url":"http://127.0.0.1:18102"}
+}

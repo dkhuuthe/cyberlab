@@ -1,0 +1,17 @@
+[Unit]
+Description=CyberLab read-only WiFi telemetry
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cyberlab-wifi
+StateDirectory=cyberlab-wifi
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_NET_ADMIN
+RestrictAddressFamilies=AF_NETLINK AF_UNIX
+MemoryMax=64M
+CPUQuota=10%
+TimeoutStartSec=20

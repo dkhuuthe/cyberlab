@@ -1,0 +1,13 @@
+# CyberLab — v0.6.5.1.2.4.3 preview
+Linux/Raspberry Pi defensive network monitoring, Rust IDS and WiFi telemetry, local SOC and ML.
+
+This repository consolidates the v0.6.5.1.2 platform, adaptive dashboard storage, WiFi monitoring and operational add-ons. The new WiFi agent uses read-only Generic Netlink requests (GET_INTERFACE, GET_STATION, GET_SURVEY). It does not scan or change radio settings. Survey data may be absent on a particular driver.
+
+## Existing installation upgrade
+Requires the exact v0.6.5.1.2.4.2 SOC source and installed WiFi timer with SOC read permissions. See [Vietnamese instructions](docs/UPGRADE-V0651243-VI.md). `bash install.sh --check`, `bash wifi-agent/build.sh`, `sudo bash install.sh --upgrade`. Full build: `bash build.sh` as ordinary user. No fresh-host automated installer is supplied; existing historical installation procedures require manual review.
+
+## Repository
+`ids`, `dashboard`, `ml`, `admin`, `access-broker`, `node-agent`, `packet-agent`, `stream-agent`, `dpi-agent`, `file-agent`, `wifi-agent`, `ops`, `systemd`, `tests`, `docs`. Operational add-ons are independent, not automatically installed. Existing configuration and runtime data stay on the host. Review example addresses/MACs before public publication. No license selected; repository owner must choose one and review dependency licenses before public distribution.
+
+## Status
+Preview. Python regression and JavaScript syntax checked locally; Rust compiler and real WiFi hardware unavailable in build environment. CI configuration provided, not executed. No automatic incident response or radio changes added. Keep SOC loopback-only and use SSH forwarding. See SECURITY.md.

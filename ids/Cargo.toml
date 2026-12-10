@@ -1,0 +1,30 @@
+[package]
+name = "rust-ids"
+version = "0.5.1"
+rust-version = "1.88"
+edition = "2021"
+[dependencies]
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+libc = "0.2"
+
+[features]
+secure-resolver = ["dep:rustls", "dep:webpki-roots", "dep:reqwest"]
+
+[dependencies.rustls]
+version = "0.23"
+default-features = false
+features = ["std", "ring", "tls12"]
+optional = true
+[dependencies.webpki-roots]
+version = "0.26"
+optional = true
+[dependencies.reqwest]
+version = "0.12"
+default-features = false
+features = ["blocking", "rustls-tls"]
+optional = true
+[[bin]]
+name = "secure-dns"
+path = "src/bin/secure_dns.rs"
+required-features = ["secure-resolver"]

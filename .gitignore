@@ -1,0 +1,13 @@
+**/target/
+**/__pycache__/
+*.pyc
+.venv*/
+*.sqlite*
+*.pcap*
+*.jsonl
+*.joblib
+*.key
+*.pem
+.env
+*token*.json
+*.bak

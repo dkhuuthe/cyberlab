@@ -1,0 +1,23 @@
+[Unit]
+Description=CyberLab restricted network access broker
+After=cyberlab-firewall.service
+Requires=cyberlab-firewall.service
+PartOf=cyberlab-firewall.service
+[Service]
+User=root
+Group=cyberlab-ml
+StateDirectory=cyberlab-access
+StateDirectoryMode=0700
+RuntimeDirectory=cyberlab-access
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/python3 /opt/cyberlab-access/broker.py
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=48M
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=CyberLab secure DNS
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=secure-dns
+ExecStart=/usr/local/bin/secure-dns --listen 127.0.0.1:15353 --upstream dot
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+MemoryMax=128M
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

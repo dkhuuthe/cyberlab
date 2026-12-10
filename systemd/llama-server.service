@@ -1,0 +1,14 @@
+[Unit]
+Description=Local llama.cpp router on AI host
+After=network.target
+[Service]
+User=llama
+ExecStart=/usr/local/bin/llama-server --models-dir /srv/llm/models --models-max 1 --no-models-autoload --host 127.0.0.1 --port 8080 -c 4096 -t 2
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CPUWeight=25
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

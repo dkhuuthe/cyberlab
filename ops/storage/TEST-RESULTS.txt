@@ -1,0 +1,8 @@
+test_cursor (test_storage.Tests.test_cursor) ... ok
+test_inventory (test_storage.Tests.test_inventory) ... ok
+test_levels (test_storage.Tests.test_levels) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.007s
+
+OK

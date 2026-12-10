@@ -1,0 +1,17 @@
+[Unit]
+Description=CyberLab local rule manager
+After=network.target
+[Service]
+User=cyberlab-admin
+Group=cyberlab-admin
+ExecStart=/usr/bin/python3 /opt/cyberlab-admin/manager.py --state /var/lib/cyberlab-admin --tokens /etc/cyberlab/admin-tokens.json
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+ReadWritePaths=/var/lib/cyberlab-admin
+Restart=on-failure
+MemoryMax=128M
+[Install]
+WantedBy=multi-user.target

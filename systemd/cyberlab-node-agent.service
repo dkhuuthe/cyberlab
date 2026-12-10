@@ -1,0 +1,21 @@
+[Unit]
+Description=CyberLab read-only AI node agent
+After=network.target
+[Service]
+User=cyberlab-node
+Group=cyberlab-node
+Environment=NODE_TOKEN_FILE=/etc/cyberlab-node/token
+Environment=NODE_PORT=18190
+ExecStart=/usr/local/bin/cyberlab-node-agent
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+MemoryMax=64M
+CPUQuota=10%
+TasksMax=32
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

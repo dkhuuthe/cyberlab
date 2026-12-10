@@ -1,0 +1,4 @@
+Python regression: 121 tests PASS
+JavaScript syntax: PASS (all inline scripts)
+Rust build/tests: NOT RUN (cargo unavailable)
+Hardware/browser/CI: NOT RUN

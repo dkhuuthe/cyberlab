@@ -1,0 +1,5 @@
+[
+ {"id":400001,"name":"Lab DNS test","kind":"dns","domain_suffix":"example.com","severity":"LOW","cooldown_seconds":10},
+ {"id":400002,"name":"Lab TLS test","kind":"tls","domain_suffix":"example.com","severity":"LOW","cooldown_seconds":10},
+ {"id":400003,"name":"Lab TCP port test","kind":"packet","protocol":"tcp","dst_port":443,"severity":"LOW","enabled":false}
+]

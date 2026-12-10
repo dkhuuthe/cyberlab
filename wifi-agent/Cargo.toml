@@ -1,0 +1,8 @@
+[package]
+name="cyberlab-wifi"
+version="0.6.5"
+edition="2021"
+[dependencies]
+serde_json="1"
+libc="0.2"
+[workspace]

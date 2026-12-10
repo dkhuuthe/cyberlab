@@ -1,0 +1,25 @@
+[Unit]
+Description=CyberLab native packet capture control
+After=network.target
+[Service]
+User=cyberlab-packet
+Group=cyberlab-ml
+RuntimeDirectory=cyberlab-packet
+RuntimeDirectoryMode=0750
+StateDirectory=cyberlab-packet
+StateDirectoryMode=0750
+UMask=0027
+Environment=IDS_CAPTURE=ring
+ExecStart=/usr/bin/python3 /opt/cyberlab-packet/packet_broker.py
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_UNIX AF_PACKET AF_INET AF_INET6 AF_NETLINK
+MemoryMax=128M
+CPUQuota=25%
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

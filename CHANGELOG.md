@@ -1,0 +1,27 @@
+# 0.6.5.1.1.1
+Fenced JSON, bounded retry, diagnostic error codes.
+# 0.6.5 Preview
+Manual incident response proposals, approval, verification and audit. No automatic enforcement or new LLM integration.
+# 0.6.4.8.2 preview
+- Reconstructed source tree, grouped section navigation, AI status polling, model discovery and node telemetry view.
+- Persistent AI report history and manual case association.
+- Upgrade-only installer with backup and best-effort rollback; no network changes.
+
+## 0.6.4.8.2.1 — build tooling hotfix
+- Isolated build venv, requirements install, interpreter override and production dependency preflight. Runtime version unchanged.
+
+## 0.6.4.8.3
+- Sidebar, read-only unified task API, status filter and tab-local transitions.
+- Preserve build venv and production runtime.
+
+## 0.6.4.9 preview
+Chunked candidate, range metadata, SMB marker and direct routing preset.
+
+## 0.6.5.1 Preview
+Case selector, duplicate prevention, grouped proposals, note validation and manual-only response policy. See docs/RESPONSE-V0651-VI.md.
+
+## 0.6.5.1.1 Preview
+Metadata-only LLM response advisory and manual-review action allowlist. No network execution.
+
+## 0.6.5.1.2
+Persistent AI response history, local review workflow, dry-run checklist and logical rollback. No network execution.

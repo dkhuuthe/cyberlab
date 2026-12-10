@@ -1,0 +1,22 @@
+[Unit]
+Description=CyberLab IDS
+After=cyberlab-network.service cyberlab-firewall.service
+Requires=cyberlab-network.service cyberlab-firewall.service
+[Service]
+User=rustids
+Group=rustids
+LogsDirectory=rust-ids
+WorkingDirectory=/var/log/rust-ids
+ExecStart=/usr/local/bin/rust-ids wlan0 192.168.50.0/24
+Environment=IDS_CAPTURE=ring
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+MemoryMax=256M
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target

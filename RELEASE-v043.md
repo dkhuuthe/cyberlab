@@ -1,0 +1,2 @@
+# v0.4.3 RC
+Separate loopback Python rule manager on 18081; existing Rust dashboard remains read-only. Bearer tokens are shared per role, not individual accounts. Rust validator uses same parser as IDS. Audit records successful changes and pending intents, not all access attempts. No automatic crash reconciliation. Do not edit managed rules externally. See deployment instructions in chat. Test suite remains v0.2. Rust compilation not verified in build environment.

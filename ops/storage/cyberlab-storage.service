@@ -1,0 +1,15 @@
+[Unit]
+Description=CyberLab read-only storage inventory
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/cyberlab-storage/storage.py collect
+StateDirectory=cyberlab-storage
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+MemoryMax=128M
+CPUQuota=20%
+TimeoutStartSec=120
