@@ -30,7 +30,7 @@ def query(root,kind='all',ident='',state='',search=''):
                 sql+=(' WHERE '+' AND '.join(where)) if where else ''
                 for rid,ts,raw,extra in c.execute(sql+f' ORDER BY {clock} DESC,id DESC LIMIT 500',args):
                     if len(raw)>262144:continue
-                    b=json.loads(raw); st=extra if k=='wifi' else b.get('state','unknown')
+                    b=json.loads(raw); st=extra if k in ('wifi','security','dpi','response') else b.get('state','unknown')
                     if state and st!=state:continue
                     if search and search.casefold() not in raw.casefold():continue
                     row=dict(id=rid,kind=k,timestamp=ts,state=st,model=b.get('model'),case_id=extra if k=='file' else b.get('case_id'))

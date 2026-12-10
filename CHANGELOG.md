@@ -46,3 +46,6 @@ Persistent WiFi AI report history, interrupted recovery, authenticated report re
 
 ## v0651249
 Read-only unified investigation catalog; durable new security/DPI results. See docs/UPGRADE-V0651249-VI.md.
+
+## v0651250
+Durable Security/DPI lifecycle, manual case associations and timeline. Preview.

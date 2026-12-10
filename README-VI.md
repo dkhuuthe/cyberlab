@@ -23,3 +23,5 @@ Xem [hướng dẫn nâng cấp](docs/UPGRADE-V0651245-VI.md). Chỉ restart SOC
 Bản preview mới: v0.6.5.1.2.4.6. Xem docs/UPGRADE-V0651246-VI.md.
 
 Phiên bản v0.6.5.1.2.4.8: xem docs/UPGRADE-V0651247-VI.md.
+
+Bản mới v0651250: docs/UPGRADE-V0651250-VI.md

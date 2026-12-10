@@ -1,3 +1,4 @@
+import investigation_lifecycle
 import unified_investigations
 import wifi_reports
 import wifi_baseline
@@ -94,8 +95,9 @@ def analyze_on_server(snapshot,backend,model,config,server):
         result={"state":"failed","error":runtime.describe_error(e)}
     with analysis_lock:
         analysis_state.pop("started",None)
+        if result.get("state")=="done" and (metrics.get("output_truncated") or metrics.get("output_limit_reached")):result["state"]="partial"
         analysis_state.update(result,backend=backend,model=model,server=server)
-        try:unified_investigations.save(ROOT,'security',dict(analysis_state))
+        try:investigation_lifecycle.finish(ROOT,analysis_state['report_id'],dict(analysis_state))
         except Exception:analysis_state['history_error']='Report persistence failed' 
 
 def wifi_worker(b,backend,model,config,server,report_id):
@@ -116,11 +118,11 @@ def payload_worker(b,backend,model,config,server):
     try:
         metrics={}
         with distributed.use(server):text=payload_intel.narrative(b,backend,model,config,metrics)
-        result={'state':'done','text':text,'metrics':metrics}
+        result={'state':'partial' if metrics.get('output_truncated') or metrics.get('output_limit_reached') else 'done','text':text,'metrics':metrics}
     except Exception as e:result={'state':'failed','error':runtime.describe_error(e)}
     with analysis_lock:
         payload_state.pop('started',None);payload_state.update(result,finished=int(time.time()))
-        try:unified_investigations.save(ROOT,'dpi',dict(payload_state))
+        try:investigation_lifecycle.finish(ROOT,payload_state['investigation_id'],{k:v for k,v in payload_state.items() if k!='evidence'})
         except Exception:payload_state['history_error']='Report persistence failed'
 
 
@@ -286,6 +288,10 @@ class Handler(BaseHTTPRequestHandler):
         if u.path=='/':return self.reply(200,(BASE/'index.html').read_bytes(),True)
         role=self.role()
         if not role:return self.reply(401,{'error':'token required'})
+        if u.path=='/api/investigations/timeline':
+            try:return self.reply(200,investigation_lifecycle.timeline(ROOT,get('case_id')))
+            except ValueError:return self.reply(400,{'error':'invalid case'})
+            except sqlite3.Error:return self.reply(503,{'error':'storage unavailable'})
         if u.path=='/api/investigations':
             try:
                 data=unified_investigations.query(ROOT,get('kind','all'),get('id'),get('state'),get('q'))
@@ -454,6 +460,10 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=4096:raise ValueError()
             v=json.loads(self.rfile.read(n))
             if not isinstance(v,dict):raise ValueError()
+            if self.path=='/api/investigations/link':
+                try:return self.reply(200,investigation_lifecycle.link(ROOT,v))
+                except ValueError:return self.reply(400,{'error':'invalid association'})
+                except sqlite3.Error:return self.reply(503,{'error':'storage unavailable'})
             if self.path=='/api/response/control':
                 import response_control
                 try:return self.reply(200,response_control.Store(ROOT).change(v))
@@ -546,7 +556,10 @@ class Handler(BaseHTTPRequestHandler):
                     if record is None:raise ValueError('Report unavailable')
                     config=adaptive.options(v.get('mode','quick'),timeout=distributed.profile(backend).get('inference_timeout'))
                     with analysis_lock:
-                        payload_state.clear();payload_state.update(state='running',kind='dpi',job_id=secrets.token_hex(16),report_id=ident,session=record['session'],backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),timeout=config['timeout'],evidence=record['evidence'])
+                        if llm_busy():return self.reply(409,{'error':'LLM busy'})
+                        try: investigation_id=investigation_lifecycle.start(ROOT,'dpi',dict(evidence={**record['evidence'],'findings':record['evidence']['findings'][:config['evidence_limit']],'finding_count':len(record['evidence']['findings'])},backend=backend,model=model,server=server,mode=config['mode']))
+                        except (sqlite3.Error,ValueError,OSError):return self.reply(503,{'error':'report storage unavailable'})
+                        payload_state.clear();payload_state.update(investigation_id=investigation_id,state='running',kind='dpi',job_id=secrets.token_hex(16),report_id=ident,session=record['session'],backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),timeout=config['timeout'],evidence=record['evidence'])
                         threading.Thread(target=payload_worker,args=(record['evidence'],backend,model,config,server),daemon=True).start()
                         return self.reply(202,{'state':'running','job_id':payload_state['job_id'],'report_id':ident})
                 if self.path=='/api/wifi/analysis':
@@ -571,7 +584,12 @@ class Handler(BaseHTTPRequestHandler):
                         chain=v.get('chain',False)
                         if type(chain) is not bool:raise ValueError('Invalid chain option')
                         config['chain']=chain
-                        snapshot=risk.snapshot();analysis_state.clear();analysis_state.update(state='running',backend=backend,model=model,server=server,mode=config["mode"],timeout=config["timeout"],started=time.monotonic());threading.Thread(target=analyze_worker,args=(snapshot,backend,model,config,server),daemon=True).start()
+                        snapshot=risk.snapshot()
+                        evidence=adaptive.compact(analyst.briefing(snapshot),config)
+                        if chain:evidence['chain_candidates']=[{'device_id':d['device_id'],'candidates':analyst.mitre.candidates([e for e in evidence['evidence'] if e['device_id']==d['device_id']])} for d in evidence['devices']]
+                        try: report_id=investigation_lifecycle.start(ROOT,'security',dict(evidence=evidence,backend=backend,model=model,server=server,mode=config['mode']))
+                        except (sqlite3.Error,ValueError,OSError):return self.reply(503,{'error':'report storage unavailable'})
+                        analysis_state.clear();analysis_state.update(report_id=report_id,state='running',backend=backend,model=model,server=server,mode=config["mode"],timeout=config["timeout"],started=time.monotonic());threading.Thread(target=analyze_worker,args=(snapshot,backend,model,config,server),daemon=True).start()
                     return self.reply(202,{'state':'running'})
                 if self.path=='/api/learning/settings':return self.reply(200,learning.configure(ROOT,v))
                 if self.path=='/api/learning/run':
@@ -637,6 +655,8 @@ def inference_loop():
             except Exception as e:live.error=type(e).__name__
         time.sleep(10)
 if __name__=='__main__':
+    try:investigation_lifecycle.recover(ROOT)
+    except (OSError,sqlite3.Error,ValueError):print('investigation recovery unavailable',flush=True)
     try:wifi_reports.Store(ROOT).recover()
     except (OSError,sqlite3.Error):print('wifi report recovery unavailable',flush=True)
     ls=learning.read(ROOT)
