@@ -58,11 +58,21 @@ def narrative(b,backend,model,config,metrics):
     import analyst,distributed
     start=time.monotonic()
     if model not in analyst.models(backend):raise ValueError('Model unavailable')
-    prompt='Analyze wireless operational evidence in Vietnamese. Separate security score from link health. Explain missing data, shared channel, hypotheses and manual verification. No automatic actions, no invented events or causal claims. Evidence: '+json.dumps(b,allow_nan=False,separators=(',',':'))
+    budget={'quick':512,'standard':1024,'deep':2048}.get(config.get('mode'),1024)
+    prompt=('Viết tiếng Việt, tối đa 8 câu, không lặp JSON. -40 và -38 dBm là tín hiệu tốt; RSSI <= -70 mới cảnh báo, <= -80 yếu. Retry là truyền lại frame, không phải reconnect. Risk 0 không chứng minh an toàn. null là thiếu dữ liệu. Channel dùng chung, không suy ra tấn công. Chỉ nêu giả thuyết và kiểm tra thủ công. Kết thúc bằng END_REPORT. Evidence: '+json.dumps(b,allow_nan=False,separators=(',',':')))
     if backend=='ollama':
-        v=distributed.request(backend,'/api/generate',dict(model=model,prompt=prompt,stream=False,options=dict(num_predict=config['max_tokens'],temperature=.1)),timeout=config['timeout']);text=v['response'];reason=v.get('done_reason')
+        v=distributed.request(backend,'/api/generate',dict(model=model,prompt=prompt,stream=False,options=dict(num_predict=budget,temperature=.1)),timeout=config['timeout']);text=v['response'];reason=v.get('done_reason');tokens=v.get('eval_count')
     else:
-        v=distributed.request(backend,'/v1/chat/completions',dict(model=model,messages=[dict(role='user',content=prompt)],stream=False,max_tokens=config['max_tokens'],temperature=.1),timeout=config['timeout']);text=v['choices'][0]['message']['content'];reason=v['choices'][0].get('finish_reason')
+        v=distributed.request(backend,'/v1/chat/completions',dict(model=model,messages=[dict(role='user',content=prompt)],stream=False,max_tokens=budget,temperature=.1),timeout=config['timeout']);text=v['choices'][0]['message']['content'];reason=v['choices'][0].get('finish_reason');tokens=v.get('usage',{}).get('completion_tokens')
     if not isinstance(text,str) or not text.strip():raise ValueError('Empty response')
-    metrics.update(duration_seconds=round(time.monotonic()-start,3),output_truncated=reason=='length' or len(text)>12000)
-    return text[:12000]
+    complete=reason=='stop' and text.rstrip().endswith('END_REPORT') and len(text)<=24000
+    metrics.update(duration_seconds=round(time.monotonic()-start,3),finish_reason=reason,output_tokens=tokens,max_tokens=budget,output_truncated=reason in ('length','max_tokens') or len(text)>24000,report_complete=complete)
+    return text[:24000].rstrip().removesuffix('END_REPORT').rstrip()
+
+def verified_summary(b):
+    u=b['channel']['utilization']; lines=['DỮ LIỆU KIỂM CHỨNG (không phải LLM)', 'Channel utilization: '+('không có dữ liệu' if u is None else f'{u:.2f}%')]
+    for d in b['devices']:
+        s=d['signal_dbm']; quality='không rõ' if s is None else 'yếu' if s<=-80 else 'cần theo dõi' if s<=-70 else 'tốt'
+        lines.append(f"{d['device_id']}: RSSI {s} dBm ({quality}); retry/s {d['retry_per_sec']}; failed/s {d['failed_per_sec']}; Security Risk {d['security_risk']}; Link Risk {d['link_risk']}.")
+    lines.append('Retry là truyền lại frame, không phải kết nối lại. Risk 0 không chứng minh an toàn. None là thiếu dữ liệu. Không tự động thay đổi mạng.')
+    return '\n'.join(lines)

@@ -33,3 +33,7 @@ Persistent AI response history, local review workflow, dry-run checklist and log
 - Hourly weighted survey heatmap, AP association graph, independent risk history.
 - Read-only deterministic WiFi briefing and optional admin LLM job using existing shared lock.
 - Exact v0651244 source guard, rollback, auth guard checks.
+
+## 0.6.5.1.2.4.6
+- Persistent WiFi events and EWMA baseline; bounded read-only API.
+- WiFi AI completion diagnostics and deterministic summary.

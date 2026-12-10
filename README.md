@@ -17,3 +17,5 @@ Upgrade existing v0.6.5.1.2.4.3: see [upgrade guide](docs/UPGRADE-V0651244-VI.md
 
 ## v0.6.5.1.2.4.5 — Advanced SOC Visualization & AI WiFi Analysis
 Upgrade exact v0651244 with `bash install.sh --check` and `sudo bash install.sh --upgrade`. See [Vietnamese upgrade guide](docs/UPGRADE-V0651245-VI.md). Hourly observed channel utilization, AP association topology, minute risk history, bounded pseudonymous AI analysis. Existing security scoring and radio configuration unchanged. Preview: Python and JS checked, hardware/browser/live LLM not tested for this release.
+
+Latest preview: v0.6.5.1.2.4.6. See docs/UPGRADE-V0651246-VI.md.

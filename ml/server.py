@@ -1,3 +1,4 @@
+import wifi_baseline
 import wifi_analysis
 import wifi_risk
 import wifi_soc
@@ -97,8 +98,8 @@ def wifi_worker(b,backend,model,config,server):
     try:
         metrics={}
         with distributed.use(server):text=wifi_analysis.narrative(b,backend,model,config,metrics)
-        result=dict(state='done',text=text,metrics=metrics)
-    except Exception as e:result=dict(state='failed',error=runtime.describe_error(e))
+        result=dict(state='done' if metrics['report_complete'] else 'partial',text=wifi_analysis.verified_summary(b)+'\n\nAI (tham khảo): '+text,metrics=metrics)
+    except Exception as e:result=dict(state='failed',error=runtime.describe_error(e),text=wifi_analysis.verified_summary(b)+'\nAI failed: '+runtime.describe_error(e))
     with analysis_lock:
         analysis_state.pop('started',None);analysis_state.update(result)
 
@@ -274,6 +275,9 @@ class Handler(BaseHTTPRequestHandler):
         if u.path=='/':return self.reply(200,(BASE/'index.html').read_bytes(),True)
         role=self.role()
         if not role:return self.reply(401,{'error':'token required'})
+        if u.path=='/api/wifi/baseline':
+            try:return self.reply(200,wifi_baseline.Store(ROOT).get())
+            except (OSError,sqlite3.Error):return self.reply(503,{'error':'Baseline unavailable'})
         if u.path in ('/api/wifi/heatmap','/api/wifi/risk-history','/api/wifi/analysis'):
             try:
                 if u.path.endswith('heatmap'):return self.reply(200,wifi_analysis.heatmap(ROOT,int(get('hours','24'))))
@@ -620,5 +624,6 @@ if __name__=='__main__':
     threading.Thread(target=inference_loop,daemon=True).start()
     threading.Thread(target=learning_loop,daemon=True).start()
     threading.Thread(target=wifi_soc.Store(ROOT).run,daemon=True).start()
+    threading.Thread(target=wifi_baseline.Store(ROOT).run,args=(KEY,),daemon=True).start()
     threading.Thread(target=wifi_analysis.History(ROOT).run,args=(risk,ROOT,KEY),daemon=True).start()
     threading.Thread(target=housekeeping,daemon=True).start();HTTPServer(('127.0.0.1',18082),Handler).serve_forever()
