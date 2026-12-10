@@ -54,5 +54,6 @@ def narrative(snapshot,backend='ollama',model=None,config=None,metrics=None):
     if metrics is not None:
         elapsed=time.monotonic()-start
         tokens=v.get("eval_count") if backend=="ollama" else v.get("usage",{}).get("completion_tokens")
-        metrics.update(mode=config.get("mode","legacy"),prompt_characters=len(prompt),evidence_count=len(b["evidence"]),device_count=len(b["devices"]),evidence_limited=b["limited"],prompt_tokens=v.get("prompt_eval_count") if backend=="ollama" else v.get("usage",{}).get("prompt_tokens"),duration_seconds=round(elapsed,3),output_tokens=tokens,tokens_per_second=round(tokens/elapsed,2) if isinstance(tokens,int) and elapsed>0 else None)
+        reason=v.get("done_reason") if backend=="ollama" else v["choices"][0].get("finish_reason")
+        metrics.update(finish_reason=reason,output_truncated=reason=="length" or len(s)>12000,output_limit_reached=type(tokens) is int and tokens>=config.get("max_tokens",384),mode=config.get("mode","legacy"),prompt_characters=len(prompt),evidence_count=len(b["evidence"]),device_count=len(b["devices"]),evidence_limited=b["limited"],prompt_tokens=v.get("prompt_eval_count") if backend=="ollama" else v.get("usage",{}).get("prompt_tokens"),duration_seconds=round(elapsed,3),output_tokens=tokens,tokens_per_second=round(tokens/elapsed,2) if isinstance(tokens,int) and elapsed>0 else None)
     return s[:12000]

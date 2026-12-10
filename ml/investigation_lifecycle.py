@@ -22,7 +22,14 @@ def start(root,kind,record):
     with db(root) as c:
         c.execute('BEGIN IMMEDIATE')
         c.execute("DELETE FROM reports WHERE state!='running' AND created<? AND NOT EXISTS(SELECT 1 FROM case_links l WHERE l.kind=reports.kind AND l.report_id=reports.id)",(now-30*86400,))
-        if c.execute('SELECT count(*) FROM reports').fetchone()[0]>=500:raise ValueError('report limit; review storage')
+        # Reclaim only old, terminal, unlinked reports; reserve room for completion.
+        for _ in range(16):
+            pages,free,cap=[c.execute('PRAGMA '+k).fetchone()[0] for k in ('page_count','freelist_count','max_page_count')]
+            count=c.execute('SELECT count(*) FROM reports').fetchone()[0]
+            if count<500 and pages-free<cap*0.85:break
+            removed=c.execute("DELETE FROM reports WHERE id IN (SELECT id FROM reports WHERE state IN ('done','partial','failed','interrupted') AND NOT EXISTS(SELECT 1 FROM case_links l WHERE l.kind=reports.kind AND l.report_id=reports.id) ORDER BY created,id LIMIT 10)").rowcount
+            if not removed:raise ValueError('protected storage limit; export and review storage')
+        else:raise ValueError('storage pressure; review storage')
         c.execute('INSERT INTO reports VALUES(?,?,?,?,?)',(ident,now,'running',raw,kind))
     return ident
 
