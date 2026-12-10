@@ -1,3 +1,6 @@
+## v0.6.5.1.2.4.8
+Read-only adaptive baseline context in WiFi analysis and persistent reports.
+
 # 0.6.5.1.1.1
 Fenced JSON, bounded retry, diagnostic error codes.
 # 0.6.5 Preview
@@ -28,3 +31,18 @@ Persistent AI response history, local review workflow, dry-run checklist and log
 
 ## v0.6.5.1.2.4.4
 - Device Risk: separate operational WiFi link risk and shared channel context; security score unchanged. See docs/UPGRADE-V0651244-VI.md.
+
+## 0.6.5.1.2.4.5
+- Hourly weighted survey heatmap, AP association graph, independent risk history.
+- Read-only deterministic WiFi briefing and optional admin LLM job using existing shared lock.
+- Exact v0651244 source guard, rollback, auth guard checks.
+
+## 0.6.5.1.2.4.6
+- Persistent WiFi events and EWMA baseline; bounded read-only API.
+- WiFi AI completion diagnostics and deterministic summary.
+
+## v0.6.5.1.2.4.7
+Persistent WiFi AI report history, interrupted recovery, authenticated report retrieval and JSON copy.
+
+## v0651249
+Read-only unified investigation catalog; durable new security/DPI results. See docs/UPGRADE-V0651249-VI.md.

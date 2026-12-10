@@ -1,4 +1,1 @@
-Python regression: 127 tests passed (PYTHONPATH=../access-broker).
-WiFi focused: 15 tests passed, including 6 new fusion tests.
-Node syntax, Python compile, Bash syntax passed.
-No live Pi, browser, Rust build or authenticated risk endpoint integration test.
+Focused Python tests: 33 passed. Python compilation and shell syntax checked. Existing SQLite ResourceWarning. No full regression, browser, Pi or real LLM test.
