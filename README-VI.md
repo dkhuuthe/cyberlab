@@ -13,3 +13,6 @@ Xem docs/RESPONSE-V06511-VI.md.
 
 ## 0.6.5.1.2
 Xem docs/RESPONSE-V06512-VI.md. Nâng cấp từ 0.6.5.1.1.1.
+
+## v0.6.5.1.2.4.4
+Upgrade existing v0.6.5.1.2.4.3: see [upgrade guide](docs/UPGRADE-V0651244-VI.md). No Rust rebuild required.

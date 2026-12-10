@@ -25,3 +25,6 @@ Metadata-only LLM response advisory and manual-review action allowlist. No netwo
 
 ## 0.6.5.1.2
 Persistent AI response history, local review workflow, dry-run checklist and logical rollback. No network execution.
+
+## v0.6.5.1.2.4.4
+- Device Risk: separate operational WiFi link risk and shared channel context; security score unchanged. See docs/UPGRADE-V0651244-VI.md.

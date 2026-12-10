@@ -1,0 +1,7 @@
+# v0.6.5.1.2.4.4 — WiFi Risk Fusion
+
+Yêu cầu SOC v0.6.5.1.2.4.3 đã cài đặt. `bash install.sh --check`, sau đó `sudo bash install.sh --upgrade` khi mọi job đã dừng và continuous learning đã tạm dừng. Không cần build Rust. Installer kiểm tra 4 checksum source đang chạy, backup và chỉ restart cyberlab-ml. Nếu không khớp, dừng và kiểm tra source thực tế, không sửa manifest để bỏ qua.
+
+Device Risk có thêm wifi_link, wifi_channel và wifi_stations trong GET /api/risk (token hiện tại). Station chưa có bằng chứng security vẫn xuất hiện trong bảng WiFi riêng, security_risk null. HMAC MAC dùng cùng key với Risk. Không gán IP lịch sử. Channel dùng hai mẫu liên tiếp cùng tần số, tối đa 60s, survey ok, counter delta hợp lệ. Không cộng channel congestion vào security score. RSSI <= -80 hoặc failures >=1/s: HIGH; RSSI <= -70 hoặc retries >=20/s: MEDIUM; LOW chỉ khi đủ signal/retry/failure; UNKNOWN nếu thiếu. Channel >=80% congested, >=50% busy. Các ngưỡng heuristic vận hành, không phải xác suất malware. Không tự chặn. Không thay đổi incident/AI scoring. Dữ liệu thiếu hoặc stale không tạo điểm giả.
+
+Kiểm tra Device Risk trên SOC 18082, xem channel meter, WiFi station table và security score không đổi do WiFi. Kiểm tra survey_status trong snapshot. Rollback: sudo bash rollback.sh /var/backups/cyberlab-v0651244-XXXXXX (đường dẫn thực tế). Không xóa database. Chưa kiểm thử Pi/systemd/browser. Full source giữ các module cũ; không phải fresh install.

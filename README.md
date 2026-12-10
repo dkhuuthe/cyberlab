@@ -11,3 +11,6 @@ Requires the exact v0.6.5.1.2.4.2 SOC source and installed WiFi timer with SOC r
 
 ## Status
 Preview. Python regression and JavaScript syntax checked locally; Rust compiler and real WiFi hardware unavailable in build environment. CI configuration provided, not executed. No automatic incident response or radio changes added. Keep SOC loopback-only and use SSH forwarding. See SECURITY.md.
+
+## v0.6.5.1.2.4.4
+Upgrade existing v0.6.5.1.2.4.3: see [upgrade guide](docs/UPGRADE-V0651244-VI.md). No Rust rebuild required.

@@ -1,4 +1,4 @@
-Python regression: 121 tests PASS
-JavaScript syntax: PASS (all inline scripts)
-Rust build/tests: NOT RUN (cargo unavailable)
-Hardware/browser/CI: NOT RUN
+Python regression: 127 tests passed (PYTHONPATH=../access-broker).
+WiFi focused: 15 tests passed, including 6 new fusion tests.
+Node syntax, Python compile, Bash syntax passed.
+No live Pi, browser, Rust build or authenticated risk endpoint integration test.

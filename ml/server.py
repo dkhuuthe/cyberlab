@@ -1,3 +1,4 @@
+import wifi_risk
 import wifi_soc
 import task_center
 import investigation_history
@@ -375,6 +376,11 @@ class Handler(BaseHTTPRequestHandler):
                         code,inventory=soc.fetch('ids')
                         labels=identity.resolve(inventory,KEY.read_bytes()) if code==200 else {}
                     except Exception: labels={}
+                    if u.path=='/api/risk':
+                        report=wifi_risk.snapshot(report,ROOT,KEY.read_bytes())
+                        for station in report['wifi_stations']:
+                            label=labels.get(station['device_id'],{})
+                            station.update(hostname=label.get('hostname'),ip=label.get('ip'),identity_as_of=label.get('identity_as_of'))
                     return self.reply(200,identity.enrich(report,labels))
                 if u.path=='/api/ml-history':return self.reply(200,{'rows':risk.history(int(time.time()))})
                 if u.path=='/api/live':return self.reply(200,identity.enrich(live.status(),self.labels()))
