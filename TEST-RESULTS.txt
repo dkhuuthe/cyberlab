@@ -1,4 +1,3 @@
-Python regression: 127 tests passed (PYTHONPATH=../access-broker).
-WiFi focused: 15 tests passed, including 6 new fusion tests.
-Node syntax, Python compile, Bash syntax passed.
-No live Pi, browser, Rust build or authenticated risk endpoint integration test.
+132 Python unittest discovery tests PASS (including 5 new WiFi analytics tests).
+9 inline JavaScript scripts: node --check PASS.
+No live Pi, browser, real LLM or Rust build performed for this release.

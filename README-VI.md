@@ -16,3 +16,6 @@ Xem docs/RESPONSE-V06512-VI.md. Nâng cấp từ 0.6.5.1.1.1.
 
 ## v0.6.5.1.2.4.4
 Upgrade existing v0.6.5.1.2.4.3: see [upgrade guide](docs/UPGRADE-V0651244-VI.md). No Rust rebuild required.
+
+## v0651245
+Xem [hướng dẫn nâng cấp](docs/UPGRADE-V0651245-VI.md). Chỉ restart SOC; không rebuild Rust.

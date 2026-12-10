@@ -1,3 +1,4 @@
+import wifi_analysis
 import wifi_risk
 import wifi_soc
 import task_center
@@ -91,6 +92,15 @@ def analyze_on_server(snapshot,backend,model,config,server):
     with analysis_lock:
         analysis_state.pop("started",None)
         analysis_state.update(result,backend=backend,model=model,server=server)
+
+def wifi_worker(b,backend,model,config,server):
+    try:
+        metrics={}
+        with distributed.use(server):text=wifi_analysis.narrative(b,backend,model,config,metrics)
+        result=dict(state='done',text=text,metrics=metrics)
+    except Exception as e:result=dict(state='failed',error=runtime.describe_error(e))
+    with analysis_lock:
+        analysis_state.pop('started',None);analysis_state.update(result)
 
 def payload_worker(b,backend,model,config,server):
     try:
@@ -264,6 +274,14 @@ class Handler(BaseHTTPRequestHandler):
         if u.path=='/':return self.reply(200,(BASE/'index.html').read_bytes(),True)
         role=self.role()
         if not role:return self.reply(401,{'error':'token required'})
+        if u.path in ('/api/wifi/heatmap','/api/wifi/risk-history','/api/wifi/analysis'):
+            try:
+                if u.path.endswith('heatmap'):return self.reply(200,wifi_analysis.heatmap(ROOT,int(get('hours','24'))))
+                if u.path.endswith('risk-history'):return self.reply(200,wifi_analysis.History(ROOT).get(int(get('hours','24')),get('device')))
+                b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()))
+                return self.reply(200,{'evidence':b,'findings':wifi_analysis.findings(b)})
+            except ValueError:return self.reply(400,{'error':'invalid query'})
+            except (OSError,sqlite3.Error):return self.reply(503,{'error':'history unavailable'})
         if u.path in ('/api/wifi','/api/wifi/history'):
             try:
                 if u.path=='/api/wifi':return self.reply(200,wifi_soc.enrich(wifi_soc.read(),self.labels(),KEY.read_bytes()))
@@ -470,7 +488,7 @@ class Handler(BaseHTTPRequestHandler):
                     if llm_busy():return self.reply(409,{'error':'LLM operation running'})
                 server='local'
                 distributed.selected.set(server)
-                if self.path in ('/api/llm/settings','/api/llm/lifecycle','/api/analyst','/api/packet/dpi/ai'):
+                if self.path in ('/api/llm/settings','/api/llm/lifecycle','/api/analyst','/api/packet/dpi/ai','/api/wifi/analysis'):
                     server=v.pop('server','local')
                     if server!='local' and server not in distributed.profiles():raise ValueError('Unknown server')
                     distributed.selected.set(server)
@@ -504,6 +522,16 @@ class Handler(BaseHTTPRequestHandler):
                         payload_state.clear();payload_state.update(state='running',kind='dpi',job_id=secrets.token_hex(16),report_id=ident,session=record['session'],backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),timeout=config['timeout'],evidence=record['evidence'])
                         threading.Thread(target=payload_worker,args=(record['evidence'],backend,model,config,server),daemon=True).start()
                         return self.reply(202,{'state':'running','job_id':payload_state['job_id'],'report_id':ident})
+                if self.path=='/api/wifi/analysis':
+                    backend=v.get('backend');model=v.get('model')
+                    if backend not in ('ollama','llamacpp') or not isinstance(model,str) or not 0<len(model)<=256:raise ValueError('model')
+                    config=adaptive.options(v.get('mode','standard'),timeout=distributed.profile(backend).get('inference_timeout'))
+                    b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()),config['device_limit'])
+                    with analysis_lock:
+                        if llm_busy():return self.reply(409,{'error':'Analysis running'})
+                        analysis_state.clear();analysis_state.update(state='running',kind='wifi',backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),evidence=b)
+                        threading.Thread(target=wifi_worker,args=(b,backend,model,config,server),daemon=True).start()
+                    return self.reply(202,{'state':'running'})
                 if self.path=='/api/analyst':
                     backend=v.get('backend','ollama');model=v.get('model',os.environ.get('ML_OLLAMA_MODEL',''))
                     if backend not in ('ollama','llamacpp') or not isinstance(model,str) or not 0<len(model)<=256:return self.reply(422,{'error':'Select a local backend and model'})
@@ -592,4 +620,5 @@ if __name__=='__main__':
     threading.Thread(target=inference_loop,daemon=True).start()
     threading.Thread(target=learning_loop,daemon=True).start()
     threading.Thread(target=wifi_soc.Store(ROOT).run,daemon=True).start()
+    threading.Thread(target=wifi_analysis.History(ROOT).run,args=(risk,ROOT,KEY),daemon=True).start()
     threading.Thread(target=housekeeping,daemon=True).start();HTTPServer(('127.0.0.1',18082),Handler).serve_forever()

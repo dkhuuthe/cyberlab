@@ -1,4 +1,4 @@
-# CyberLab — v0.6.5.1.2.4.3 preview
+# CyberLab — v0.6.5.1.2.4.5 preview
 Linux/Raspberry Pi defensive network monitoring, Rust IDS and WiFi telemetry, local SOC and ML.
 
 This repository consolidates the v0.6.5.1.2 platform, adaptive dashboard storage, WiFi monitoring and operational add-ons. The new WiFi agent uses read-only Generic Netlink requests (GET_INTERFACE, GET_STATION, GET_SURVEY). It does not scan or change radio settings. Survey data may be absent on a particular driver.
@@ -14,3 +14,6 @@ Preview. Python regression and JavaScript syntax checked locally; Rust compiler 
 
 ## v0.6.5.1.2.4.4
 Upgrade existing v0.6.5.1.2.4.3: see [upgrade guide](docs/UPGRADE-V0651244-VI.md). No Rust rebuild required.
+
+## v0.6.5.1.2.4.5 — Advanced SOC Visualization & AI WiFi Analysis
+Upgrade exact v0651244 with `bash install.sh --check` and `sudo bash install.sh --upgrade`. See [Vietnamese upgrade guide](docs/UPGRADE-V0651245-VI.md). Hourly observed channel utilization, AP association topology, minute risk history, bounded pseudonymous AI analysis. Existing security scoring and radio configuration unchanged. Preview: Python and JS checked, hardware/browser/live LLM not tested for this release.
