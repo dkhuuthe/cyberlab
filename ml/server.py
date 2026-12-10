@@ -1,3 +1,4 @@
+import wifi_reports
 import wifi_baseline
 import wifi_analysis
 import wifi_risk
@@ -94,12 +95,17 @@ def analyze_on_server(snapshot,backend,model,config,server):
         analysis_state.pop("started",None)
         analysis_state.update(result,backend=backend,model=model,server=server)
 
-def wifi_worker(b,backend,model,config,server):
+def wifi_worker(b,backend,model,config,server,report_id):
     try:
         metrics={}
         with distributed.use(server):text=wifi_analysis.narrative(b,backend,model,config,metrics)
         result=dict(state='done' if metrics['report_complete'] else 'partial',text=wifi_analysis.verified_summary(b)+'\n\nAI (tham khảo): '+text,metrics=metrics)
     except Exception as e:result=dict(state='failed',error=runtime.describe_error(e),text=wifi_analysis.verified_summary(b)+'\nAI failed: '+runtime.describe_error(e))
+    try:
+        wifi_reports.Store(ROOT).finish(report_id,result)
+        result['persisted']=True
+    except (OSError,sqlite3.Error,ValueError):
+        result.update(persisted=False,storage_error='Report not saved; copy current output')
     with analysis_lock:
         analysis_state.pop('started',None);analysis_state.update(result)
 
@@ -275,6 +281,13 @@ class Handler(BaseHTTPRequestHandler):
         if u.path=='/':return self.reply(200,(BASE/'index.html').read_bytes(),True)
         role=self.role()
         if not role:return self.reply(401,{'error':'token required'})
+        if u.path=='/api/wifi/reports':
+            try:
+                store=wifi_reports.Store(ROOT); ident=get('id')
+                data=store.get(ident) if ident else store.list()
+                return self.reply(200 if data is not None else 404,data if data is not None else {'error':'not found'})
+            except ValueError:return self.reply(400,{'error':'invalid id'})
+            except (OSError,sqlite3.Error):return self.reply(503,{'error':'report storage unavailable'})
         if u.path=='/api/wifi/baseline':
             try:return self.reply(200,wifi_baseline.Store(ROOT).get())
             except (OSError,sqlite3.Error):return self.reply(503,{'error':'Baseline unavailable'})
@@ -533,9 +546,11 @@ class Handler(BaseHTTPRequestHandler):
                     b=wifi_analysis.briefing(wifi_risk.snapshot(risk.snapshot(),ROOT,KEY.read_bytes()),config['device_limit'])
                     with analysis_lock:
                         if llm_busy():return self.reply(409,{'error':'Analysis running'})
-                        analysis_state.clear();analysis_state.update(state='running',kind='wifi',backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),evidence=b)
-                        threading.Thread(target=wifi_worker,args=(b,backend,model,config,server),daemon=True).start()
-                    return self.reply(202,{'state':'running'})
+                        try:report_id=wifi_reports.Store(ROOT).start(b,backend,model,server,config['mode'])
+                        except (OSError,sqlite3.Error,ValueError):return self.reply(503,{'error':'report storage unavailable'})
+                        analysis_state.clear();analysis_state.update(report_id=report_id,state='running',kind='wifi',backend=backend,model=model,server=server,mode=config['mode'],started=time.monotonic(),evidence=b)
+                        threading.Thread(target=wifi_worker,args=(b,backend,model,config,server,report_id),daemon=True).start()
+                    return self.reply(202,{'state':'running','report_id':report_id})
                 if self.path=='/api/analyst':
                     backend=v.get('backend','ollama');model=v.get('model',os.environ.get('ML_OLLAMA_MODEL',''))
                     if backend not in ('ollama','llamacpp') or not isinstance(model,str) or not 0<len(model)<=256:return self.reply(422,{'error':'Select a local backend and model'})
@@ -612,6 +627,8 @@ def inference_loop():
             except Exception as e:live.error=type(e).__name__
         time.sleep(10)
 if __name__=='__main__':
+    try:wifi_reports.Store(ROOT).recover()
+    except (OSError,sqlite3.Error):print('wifi report recovery unavailable',flush=True)
     ls=learning.read(ROOT)
     if ls['state']=='running':
         ls.update(state='interrupted');learning.save(ROOT,ls)

@@ -37,3 +37,6 @@ Persistent AI response history, local review workflow, dry-run checklist and log
 ## 0.6.5.1.2.4.6
 - Persistent WiFi events and EWMA baseline; bounded read-only API.
 - WiFi AI completion diagnostics and deterministic summary.
+
+## v0.6.5.1.2.4.7
+Persistent WiFi AI report history, interrupted recovery, authenticated report retrieval and JSON copy.

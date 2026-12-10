@@ -1,4 +1,1 @@
-Python unittest discover with PYTHONPATH=../access-broker: 136 tests PASS (existing ResourceWarning).
-WiFi targeted: 24 tests PASS. Mock LLM only.
-JavaScript node --check: PASS. Python compilation: PASS. Bash syntax: PASS.
-Rust unchanged, not rebuilt. No Pi deployment, real LLM, browser or sustained storage pressure tests.
+141 Python regression tests PASS; 5 new store tests PASS. Existing SQLite ResourceWarning. JavaScript and Bash syntax, Python compile PASS. No real LLM, browser, Pi deployment or storage pressure test.
