@@ -1,3 +1,4 @@
+from contextlib import closing
 import unittest,tempfile,time,sqlite3,json
 from pathlib import Path
 from unittest.mock import patch
@@ -6,7 +7,7 @@ class Baseline(unittest.TestCase):
  def test_persistent_dedup(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);t=int(time.time());s=w.Store(p)
-   with sqlite3.connect(p/'wifi-history.sqlite') as c:
+   with closing(sqlite3.connect(p/'wifi-history.sqlite')) as c, c:
     c.execute('CREATE TABLE samples(ts INTEGER PRIMARY KEY,body TEXT)')
     for i in range(32):
      ts=t-15*(31-i);v=dict(timestamp=ts,status='ok',stations=[],frequency_mhz=2462,survey_status='ok',channel_time_ms=15000*(i+1),channel_busy_ms=1500*(i+1)+(9000 if i==31 else 0));c.execute('INSERT INTO samples VALUES(?,?)',(ts,json.dumps(v)));c.commit()

@@ -1,3 +1,4 @@
+from contextlib import closing
 import unittest,tempfile,csv,json,hashlib,sqlite3
 from pathlib import Path
 from diagnostics import readiness,History,failure
@@ -6,7 +7,7 @@ class Diagnostics(unittest.TestCase):
  def test_preflight(self):
   with tempfile.TemporaryDirectory() as tmp:
    p=Path(tmp);db=p/'telemetry.sqlite'
-   with sqlite3.connect(db) as c:c.execute('CREATE TABLE events(source,ts)');c.execute("INSERT INTO events VALUES('behavior',99999)")
+   with closing(sqlite3.connect(db)) as c, c:c.execute('CREATE TABLE events(source,ts)');c.execute("INSERT INTO events VALUES('behavior',99999)")
    for n in (48,180):
     f=p/'features.csv'
     with f.open('w') as out:

@@ -1,3 +1,4 @@
-Focused Python regression: 41 PASS (2 new tests). Existing ResourceWarning.
-JavaScript syntax: checked all inline scripts. Bash syntax PASS.
-No browser, Pi deployment, real LLM or full platform regression.
+Python unittest: 158 PASS (Python Python 3.13.5).
+JS syntax and rule predicate assertions PASS.
+Bash syntax PASS.
+Not tested: Pi deployment, browser, new HTTP endpoint, Python 3.13 warnings, Rust.
