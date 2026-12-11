@@ -36,10 +36,10 @@ class Test(unittest.TestCase):
   old=dict(s.analysis_state); oldp=dict(s.payload_state)
   try:
    s.analysis_state.update(state='done',text='device result')
-   record={'id':7,'session':'a'*32,'evidence':{'packets':10}}
+   record={'id':7,'session':'a'*32,'evidence':{'packets':10,'findings':[]}}
    with patch('payload_intel.history',return_value=[record]),patch('distributed.profile',return_value={}),patch('payload_intel.narrative',return_value='DPI result'):
     code,raw=self.req('packet/dpi/ai',data={'report':7,'backend':'llamacpp','model':'test','mode':'standard'})
-    self.assertEqual(code,202);job=json.loads(raw)['job_id']
+    self.assertEqual(code,202,raw.decode(errors='replace'));job=json.loads(raw)['job_id']
     for _ in range(100):
      v=json.loads(self.req('packet/dpi/ai/status')[1])
      if v['state']=='done':break

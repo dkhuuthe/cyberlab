@@ -22,4 +22,8 @@ Latest preview: v0.6.5.1.2.4.6. See docs/UPGRADE-V0651246-VI.md.
 
 Current release: v0.6.5.1.2.4.8. See docs/UPGRADE-V0651247-VI.md.
 
-Latest preview: v0651249. See docs/UPGRADE-V0651249-VI.md.
+Latest preview: v0651250. See docs/UPGRADE-V0651250-VI.md.
+
+Current preview: v0651251. See docs/UPGRADE-V0651251-VI.md.
+
+Current preview: v0651252. See [upgrade guide](docs/UPGRADE-V0651252-VI.md).
