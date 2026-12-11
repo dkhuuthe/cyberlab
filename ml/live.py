@@ -1,3 +1,4 @@
+from contextlib import closing
 """Bounded window inference, local trusted models only."""
 import json,time,sqlite3,hashlib,os,math
 from pathlib import Path
@@ -20,7 +21,7 @@ class Live:
         if self.model is None:return
         now=int(time.time());key=self.key.read_bytes()
         if len(key)!=32:raise ValueError('invalid key')
-        with sqlite3.connect(Path(self.db).resolve().as_uri()+'?mode=ro',uri=True,timeout=2) as c:
+        with closing(sqlite3.connect(Path(self.db).resolve().as_uri()+'?mode=ro',uri=True,timeout=2)) as c, c:
             records=c.execute("SELECT ts,body FROM events WHERE source='behavior' AND ts BETWEEN ? AND ? ORDER BY ts DESC LIMIT 4097",(now-180,now)).fetchall()
         if len(records)>4096:raise ValueError('live input limit')
         pending={}; conflicts=set()

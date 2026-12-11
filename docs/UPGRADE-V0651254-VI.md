@@ -1,0 +1,6 @@
+# v0651254 Preview
+Yêu cầu runtime v0651253. Kiểm tra manifest, chạy `bash build.sh --python-only` (user thường, môi trường sklearn 1.8.0), `node tests/test-rule-builder.js`. Dừng continuous learning, chờ jobs idle. `sudo bash install.sh --upgrade`. Installer kiểm tra BASE và ADMIN, backup source, restart ML; Rule Manager đọc HTML mỗi GET. Không sửa rules.json, firewall, IDS hoặc DB schema. Rollback: `sudo bash rollback.sh /var/backups/cyberlab-v0651254-...`.
+
+Mở localhost:18081 qua SSH tunnel. Load rules, nhập ID mới hoặc ID cũ rồi Load selected ID. Điền trường, Save to draft, Compare, Test selected draft rule, Validate bằng admin token, review rồi Publish nếu cần. Rule mới mặc định disabled. Kiểm tra rule_stats và Audit. Mô phỏng chỉ kiểm tra domain/protocol/port/flags; không replay CIDR, threshold, cooldown hoặc capture scope. Có thể nhập JSON event đã chuẩn hóa từ lịch sử nhưng không có bộ đọc lịch sử tự động. Không đo false positive nếu không có ground truth. CIDR được kiểm tra bởi native validator. Không có tự động publish hoặc AI rule generation.
+
+SQLite: sửa context manager tại bốn module runtime và các test fixture; chưa xác nhận hết ResourceWarning trên Python 3.13/Pi. Không migration DB. Kiểm thử browser và Pi còn thiếu.

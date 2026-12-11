@@ -1,3 +1,4 @@
+from contextlib import closing
 import unittest,tempfile,time,json,sqlite3
 from pathlib import Path
 from unittest.mock import patch
@@ -12,7 +13,7 @@ class Analysis(unittest.TestCase):
  def test_heatmap(self):
   with tempfile.TemporaryDirectory() as d:
    p=Path(d);t=int(time.time())//3600*3600+30;a=dict(timestamp=t-15,status='ok',stations=[],frequency_mhz=2462,survey_status='ok',channel_time_ms=1000,channel_busy_ms=100);b=dict(a,timestamp=t,channel_time_ms=16000,channel_busy_ms=7600)
-   with sqlite3.connect(p/'wifi-history.sqlite') as c:c.execute('CREATE TABLE samples(ts INTEGER PRIMARY KEY,body TEXT)');c.executemany('INSERT INTO samples VALUES(?,?)',[(x['timestamp'],json.dumps(x)) for x in (a,b)])
+   with closing(sqlite3.connect(p/'wifi-history.sqlite')) as c, c:c.execute('CREATE TABLE samples(ts INTEGER PRIMARY KEY,body TEXT)');c.executemany('INSERT INTO samples VALUES(?,?)',[(x['timestamp'],json.dumps(x)) for x in (a,b)])
    self.assertEqual(w.heatmap(p,1,t)['rows'][0]['utilization'],50)
  @patch('analyst.models',return_value=['m'])
  @patch('distributed.request',return_value={'response':'ok','done_reason':'length'})

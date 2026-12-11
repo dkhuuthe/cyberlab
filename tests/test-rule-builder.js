@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../admin/index.html'),'utf8');
+const fn=html.match(/function sampleMatch\(r,e\)\{[^\n]+/)[0];
+const match=vm.runInNewContext(fn+'\nsampleMatch');
+const dns={kind:'dns',domain_suffix:'example.com'};
+assert.equal(match(dns,{kind:'dns',domain:'WWW.EXAMPLE.COM.'}),true);
+assert.equal(match(dns,{kind:'dns',domain:'badexample.com'}),false);
+assert.equal(match(dns,{kind:'tls',domain:'example.com'}),false);
+const tcp={kind:'packet',protocol:'tcp',dst_port:443,tcp_flags:['SYN','ACK']};
+assert.equal(match(tcp,{kind:'packet',protocol:'tcp',dst_port:443,flags:['SYN']}),false);
+assert.equal(match(tcp,{kind:'packet',protocol:'tcp',dst_port:443,flags:['SYN','ACK']}),true);
+assert.equal(match(tcp,{kind:'packet',protocol:'udp',dst_port:443,flags:['SYN','ACK']}),false);
+console.log('6 predicate assertions PASS');

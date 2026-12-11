@@ -1,3 +1,4 @@
+from contextlib import closing
 #!/usr/bin/env python3
 """Offline, bounded feature export for CyberLab v0.5.1 telemetry."""
 import argparse,csv,json,hashlib,hmac,math,re,sqlite3,os,time,tempfile
@@ -19,7 +20,7 @@ def transform(v,key):
     return dict(zip(FIELDS,[ts,hmac.new(key,mac.lower().encode(),hashlib.sha256).hexdigest()[:32],w,state,n,*vals,risk,'unknown']))
 def records(a,start,end):
     if a.db:
-        with sqlite3.connect(Path(a.db).resolve().as_uri()+'?mode=ro',uri=True,timeout=3) as c:
+        with closing(sqlite3.connect(Path(a.db).resolve().as_uri()+'?mode=ro',uri=True,timeout=3)) as c, c:
             c.execute('PRAGMA query_only=ON')
             yield from (body for body, in c.execute("SELECT body FROM events WHERE source='behavior' AND ts BETWEEN ? AND ? ORDER BY ts,body LIMIT ?",(start,end,a.max_rows+1)))
     else:

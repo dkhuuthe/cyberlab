@@ -17,7 +17,7 @@ def encode(v):
     return raw
 
 def start(root,kind,record):
-    if kind not in ('security','dpi'):raise ValueError('kind')
+    if kind not in ('security','dpi','graph'):raise ValueError('kind')
     ident=secrets.token_hex(16); now=int(time.time()); raw=encode(dict(record,state='running'))
     with db(root) as c:
         c.execute('BEGIN IMMEDIATE')
