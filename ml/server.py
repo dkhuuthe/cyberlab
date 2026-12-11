@@ -1,3 +1,4 @@
+import graph_analyst
 import evidence_graph
 import investigation_lifecycle
 import investigation_storage
@@ -45,7 +46,17 @@ analysis_lock=threading.Lock()
 payload_state={"state":"idle"}
 file_ai_state={"state":"idle"}
 response_ai_state={"state":"idle"}
-def llm_busy():return analysis_state["state"]=="running" or payload_state["state"]=="running" or file_ai_state["state"]=="running" or response_ai_state["state"]=="running"
+graph_state={"state":"idle"}
+def llm_busy():return graph_state["state"]=="running" or analysis_state["state"]=="running" or payload_state["state"]=="running" or file_ai_state["state"]=="running" or response_ai_state["state"]=="running"
+def graph_worker(b,backend,model,config,server,ident):
+    try:
+        with distributed.use(server):result=graph_analyst.narrative(b,backend,model,config)
+    except Exception:result={'state':'failed','error':'Graph inference failed; check model/backend'}
+    with analysis_lock:
+        try:investigation_lifecycle.finish(ROOT,ident,result)
+        except Exception:result.update(state='failed',history_error='Report persistence failed')
+        graph_state.update(result)
+
 def response_ai_worker(b,backend,model,config,server,ident,revision):
     import response_ai
     try:
@@ -294,6 +305,14 @@ class Handler(BaseHTTPRequestHandler):
             try:return self.reply(200,investigation_storage.status(ROOT) if u.path.endswith('/storage') else investigation_storage.export(ROOT,get('case_id')))
             except ValueError:return self.reply(400,{'error':'invalid case or export limit'})
             except (sqlite3.Error,OSError):return self.reply(503,{'error':'storage unavailable'})
+        if u.path=='/api/cases/graph/analysis':
+            try:
+                ident=get('id')
+                if ident:
+                    r=unified_investigations.query(ROOT,'graph',ident)
+                    return self.reply(200 if r else 404,r or {'error':'not found'})
+                return self.reply(200,dict(graph_state))
+            except ValueError:return self.reply(400,{'error':'invalid report'})
         if u.path=='/api/cases/graph':
             try:return self.reply(200,evidence_graph.build(ROOT,get('case_id')))
             except ValueError:return self.reply(400,{'error':'invalid case'})
@@ -470,6 +489,17 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=4096:raise ValueError()
             v=json.loads(self.rfile.read(n))
             if not isinstance(v,dict):raise ValueError()
+            if self.path=='/api/cases/graph/analysis':
+                backend=v.get('backend');model=v.get('model');server=v.get('server','local')
+                if backend not in ('ollama','llamacpp') or not isinstance(model,str) or not 0<len(model)<=256 or not isinstance(server,str):raise ValueError('Invalid AI request')
+                with distributed.use(server):config=adaptive.options(v.get('mode','standard'),timeout=distributed.profile(backend).get('inference_timeout'))
+                graph=evidence_graph.build(ROOT,v.get('case_id'));b=graph_analyst.briefing(graph,config['evidence_limit'])
+                with analysis_lock:
+                    if llm_busy():return self.reply(409,{'error':'LLM busy'})
+                    ident=investigation_lifecycle.start(ROOT,'graph',dict(case_id=graph['case_id'],case_revision=graph['revision'],evidence=b,node_refs={n['ref']:graph['nodes'][i]['id'] for i,n in enumerate(b['nodes'])},guidance=graph_analyst.guidance(b),model=model,backend=backend,server=server))
+                    graph_state.clear();graph_state.update(state='running',report_id=ident,case_id=graph['case_id'])
+                    threading.Thread(target=graph_worker,args=(b,backend,model,config,server,ident),daemon=True).start()
+                    return self.reply(202,dict(graph_state))
             if self.path=='/api/investigations/link':
                 try:return self.reply(200,investigation_lifecycle.link(ROOT,v))
                 except ValueError:return self.reply(400,{'error':'invalid association'})

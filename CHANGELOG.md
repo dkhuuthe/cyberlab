@@ -55,3 +55,6 @@ Durable Security/DPI lifecycle, manual case associations and timeline. Preview.
 
 ## v0651252
 Guided SOC navigation, rule templates, bounded storage cleanup and case export. See docs/UPGRADE-V0651252-VI.md.
+
+## v0651253
+- Persistent graph analyst, bounded pseudonymized evidence, guided review, partial output detection.

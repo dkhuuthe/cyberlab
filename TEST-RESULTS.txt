@@ -1,3 +1,76 @@
-Focused Python regression: 41 PASS (2 new tests). Existing ResourceWarning.
-JavaScript syntax: checked all inline scripts. Bash syntax PASS.
-No browser, Pi deployment, real LLM or full platform regression.
+.................................................../usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83dcfb880>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db22890>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db22980>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db22c50>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................................../usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83dcfb880>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83dcfbc40>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db22980>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db22890>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db23a60>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83db23c40>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/unittest/mock.py:2247: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fb83d5746d0>
+  def __init__(self, name, parent):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+........................127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/status HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/delete HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/preview?id=dataset-1&search=b HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/download?id=dataset-1&format=csv HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/download?id=dataset-1&format=zip HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/readiness?id=dataset-1 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/train HTTP/1.1" 422 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/jobs HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/delete HTTP/1.1" 400 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/delete HTTP/1.1" 200 -
+..127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/cases HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/cases HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/cases HTTP/1.1" 201 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/cases?id=73e51ba705fa43aaa45859631de2f35d HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/cases HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/cases HTTP/1.1" 409 -
+..127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/network HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/network HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/network HTTP/1.1" 405 -
+.127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/network/history HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/network/history?hours=0 HTTP/1.1" 400 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/network/history?hours=24 HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/network/history HTTP/1.1" 405 -
+.127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/history HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/packet/dpi/report HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/history HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/history HTTP/1.1" 200 -
+.127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/ai/status HTTP/1.1" 403 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/ai/status HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/packet/dpi/ai HTTP/1.1" 202 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/packet/dpi/ai/status HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/analyst/status HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/analyst HTTP/1.1" 409 -
+..127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/soc/ids HTTP/1.1" 401 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "GET /api/soc/ids HTTP/1.1" 200 -
+127.0.0.1 - - [11/Dec/2026 00:03:35] "POST /api/soc/ids HTTP/1.1" 405 -
+.....................................
+----------------------------------------------------------------------
+Ran 157 tests in 1.260s
+
+OK
+
+JS syntax: PASS; bash syntax: PASS. No real LLM, browser, Rust or Pi deployment tests.

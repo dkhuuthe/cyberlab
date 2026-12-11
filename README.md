@@ -26,4 +26,4 @@ Latest preview: v0651250. See docs/UPGRADE-V0651250-VI.md.
 
 Current preview: v0651251. See docs/UPGRADE-V0651251-VI.md.
 
-Current preview: v0651252. See [upgrade guide](docs/UPGRADE-V0651252-VI.md).
+Current preview: v0651253. See [upgrade guide](docs/UPGRADE-V0651253-VI.md).
